@@ -1,220 +1,166 @@
-# EVE Healthcare - Diagnostic Test Booking & Simulated Payments System
+EVE Healthcare – Diagnostic Test Booking & Simulated Payments
 
-A production-grade, full-stack monorepo application for **EVE Healthcare** divided into two dedicated modules:
-- **`backend/`**: Node.js + Express REST API with Prisma ORM, JWT Auth, price snapshotting, simulated payment processing, and idempotent webhooks.
-- **`frontend/`**: Vite + React web application with Tailwind CSS, React Router v6, Axios interceptors, AuthContext, and live Developer Tools for webhook testing.
+EVE Healthcare is a full-stack web application designed to simplify diagnostic test discovery, appointment booking, and simulated payment processing.
 
----
+The project is organized into two main modules:
 
-## 📁 Repository Structure
+- Frontend: React application built with Vite and Tailwind CSS.
+- Backend: Node.js and Express REST API using Prisma ORM and PostgreSQL.
 
-```
-.
-├── backend/                  # Express REST API Backend Service
-│   ├── Dockerfile            # Container definition for backend
-│   ├── package.json          # Node dependencies & test/seed scripts
-│   ├── prisma/               # Prisma schema & database migration SQL
+Features
+
+- User registration and login with JWT authentication.
+- Browse diagnostic centres and available tests.
+- Book diagnostic test appointments.
+- Simulated payment processing.
+- Booking cancellation.
+- Price snapshotting to preserve booking prices.
+- Idempotent webhook processing.
+- API documentation with Swagger.
+- Automated backend unit and integration tests.
+- Developer tools for webhook testing.
+
+Technology Stack
+
+Layer| Technologies
+Frontend| React, Vite, Tailwind CSS
+Routing| React Router v6
+API Communication| Axios
+Backend| Node.js, Express.js
+Database| PostgreSQL
+ORM| Prisma
+Authentication| JWT
+Validation| Zod
+Logging| Pino
+Containerization| Docker, Docker Compose
+
+Project Structure
+
+EVE-Healthcare/
+├── backend/
+│   ├── prisma/
 │   │   ├── migrations/
 │   │   ├── schema.prisma
-│   │   └── seed.js           # Database seed script for realistic sample data
-│   ├── src/                  # Clean architecture layer (Routes -> Controllers -> Services)
-│   └── tests/                # Unit & Integration test suites
-├── frontend/                 # Vite + React Frontend Application
-│   ├── package.json          # React dependencies & scripts
-│   ├── src/                  # Components, Pages, Context, API client layer
-│   └── vite.config.js        # Vite bundler config
-├── docker-compose.yml        # Docker Compose orchestration
+│   │   └── seed.js
+│   ├── src/
+│   ├── tests/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docker-compose.yml
 └── README.md
-```
 
----
+Getting Started
 
-## 🚀 Quick Start Guide
+Prerequisites
 
-### 1. Run the Backend API (`/backend`)
+- Node.js
+- npm
+- PostgreSQL
+- Git
 
-```bash
+1. Clone the Repository
+
+git clone https://github.com/amishkasisodiya57/EVE-Healthcare.git
+2. Start the Backend
+
 cd backend
 npm install
 
-# Environment setup: Create a .env file in backend/
-# PORT=3000
-# NODE_ENV=development
-# DATABASE_URL="postgresql://postgres:postgres@localhost:5432/eve_healthcare?schema=public"
-# JWT_SECRET="super-secret-eve-healthcare-jwt-key-2026"
-# JWT_EXPIRES_IN="1d"
-# LOG_LEVEL="info"
+Create a ".env" file inside the backend folder:
 
-npm run seed     # Populate database with sample centres, tests, users, bookings
-npm start        # Starts API server on http://localhost:3000
-```
-- API Base URL: `http://localhost:3000`
-- Swagger Docs: `http://localhost:3000/api-docs`
+PORT=3000
+NODE_ENV=development
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/eve_healthcare?schema=public"
+JWT_SECRET="replace-with-a-strong-local-secret"
+JWT_EXPIRES_IN="1d"
+LOG_LEVEL="info"
 
----
+Configure your PostgreSQL database, then run the required Prisma migrations and seed script.
 
-### 2. Run the React Frontend (`/frontend`)
+npm run seed
+npm start
 
-In a separate terminal:
+Backend API:
 
-```bash
+"http://localhost:3000"
+
+Swagger documentation:
+
+"http://localhost:3000/api-docs"
+
+3. Start the Frontend
+
+Open a second terminal:
+
 cd frontend
 npm install
-npm run dev      # Starts Vite dev server on http://localhost:5173
-```
-- Application URL: `http://localhost:5173`
+npm run dev
 
----
+Frontend application:
 
-## 🔑 Demo User Accounts
+"http://localhost:5173"
 
-All seeded demo accounts use the password: `Password123!`
+Main API Endpoints
 
-- **Priya Sharma**: `priya.sharma@example.com`
-- **Rahul Verma**: `rahul.verma@example.com`
-- **Ananya Deshmukh**: `ananya.deshmukh@example.com`
-- **Vikram Singh**: `vikram.singh@example.com`
+Method| Endpoint| Description
+POST| "/auth/signup"| Register a new user
+POST| "/auth/login"| Authenticate a user
+GET| "/centres"| Retrieve diagnostic centres
+GET| "/tests"| Retrieve available tests
+POST| "/bookings"| Create a diagnostic test booking
+POST| "/bookings/:id/cancel"| Cancel a booking
 
----
+For the complete API documentation, refer to "backend/README.md".
 
-## 🧪 Running Automated Tests
+Booking Status Lifecycle
 
-Run backend unit and integration tests:
-```bash
+Bookings support the following statuses:
+
+- PENDING: Booking created.
+- CONFIRMED: Payment successful.
+- FAILED: Payment unsuccessful.
+- CANCELLED: Booking cancelled.
+
+Important Technical Concepts
+
+- JWT Authentication: Secures protected API endpoints.
+- Price Snapshotting: Stores the test price at booking time.
+- Idempotent Webhooks: Helps prevent duplicate webhook processing.
+- Rate Limiting: Restricts excessive requests to selected endpoints.
+- Exponential Backoff: Retries certain transient database errors.
+- Pagination: Supports efficient retrieval of large data lists.
+
+Automated Testing
+
+Run backend tests:
+
 cd backend
 npm test
-```
-- **52/52 unit & integration tests passing (100% pass rate)**.
 
----
+The project documentation reports 52 passing unit and integration tests. Run the tests locally to verify the current result.
 
-## 📝 Example Requests
+Future Improvements
 
-### 1. POST /auth/signup (User Registration)
-**Request Body:**
-```json
-{
-  "email": "priya.sharma@example.com",
-  "password": "Password123!",
-  "name": "Priya Sharma"
-}
-```
+- Integrate Redis and BullMQ for asynchronous webhook processing.
+- Implement role-based access control.
+- Add refresh token rotation and revocation.
+- Add end-to-end testing using Playwright or Cypress.
+- Improve monitoring and application performance.
 
-**Success Response (201 Created):**
-```json
-{
-  "success": true,
-  "message": "User registered successfully",
-  "data": {
-    "id": "c1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
-    "email": "priya.sharma@example.com",
-    "name": "Priya Sharma",
-    "createdAt": "2026-09-25T20:00:00.000Z"
-  }
-}
-```
+Documentation
 
-### 2. POST /auth/login (User Authentication)
-**Request Body:**
-```json
-{
-  "email": "priya.sharma@example.com",
-  "password": "Password123!"
-}
-```
+For more technical information, see:
 
-**Success Response (200 OK - Trimmed):**
-```json
-{
-  "success": true,
-  "message": "Login successful",
-  "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "user": {
-      "id": "usr_priya_101",
-      "name": "Priya Sharma",
-      "email": "priya.sharma@example.com"
-    }
-  }
-}
-```
+- "backend/README.md" – Backend architecture and API documentation.
+- "backend/prisma/schema.prisma" – Database schema.
+- "frontend/src/" – Frontend components and application pages.
 
-### 3. POST /bookings (Create Diagnostic Test Booking)
-**Request Body:**
-```json
-{
-  "testId": "test_cbc_apex",
-  "appointmentDatetime": "2026-10-15T10:00:00.000Z"
-}
-```
+Disclaimer
 
-**Success Response (201 Created - Trimmed):**
-```json
-{
-  "success": true,
-  "message": "Booking created successfully",
-  "data": {
-    "id": "bkg_1001",
-    "userId": "usr_priya_101",
-    "testId": "test_cbc_apex",
-    "amount": 350.00,
-    "status": "PENDING",
-    "appointmentDatetime": "2026-10-15T10:00:00.000Z"
-  }
-}
-```
-
-### 4. POST /bookings/:id/cancel (Cancel Booking)
-**Success Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Booking cancelled successfully",
-  "data": {
-    "id": "bkg_1001",
-    "status": "CANCELLED"
-  }
-}
-```
-
----
-
-## 💡 Important Assumptions
-
-- **Access Control & Auth Guard**: Write endpoints (`POST /centres`, `POST /centres/:id/tests`, `/bookings`, `/payments`) require JWT authentication (`Authorization: Bearer <token>`); catalog read endpoints stay public.
-- **Booking Status Lifecycle**: Bookings support 4 reachable states: `PENDING` (on creation), `CONFIRMED` (on successful payment), `FAILED` (on failed payment), and `CANCELLED` (via `POST /bookings/:id/cancel`). Cancellation is permitted from `PENDING` or `CONFIRMED` states.
-- **Consistent Pagination**: List read endpoints (`GET /centres`, `GET /centres/:id/tests`, `GET /tests`, `GET /bookings`) accept `page` & `pageSize` (with `limit` & `offset` aliases) validated via Zod, returning `{ success, data, pagination: { page, pageSize, total, totalItems, totalPages } }`.
-- **Weighted Probabilistic Payments**: Default payment simulation evaluates via an 85% `SUCCESS` / 15% `FAILED` random draw when `simulateFailure` is omitted, while explicit `simulateFailure: true/false` overrides allow deterministic testing.
-- **Webhook Retry & Exponential Backoff (Implemented)**: In-process 3-attempt exponential backoff (100ms, 300ms, 900ms) with structured Pino JSON logging for transient DB errors (`P1xxx`, `P2034`), returning HTTP 503 if exhausted without marking event processed.
-- **Rate Limiting (Implemented)**: Enforces IP rate limits on `POST /auth/login` (10 req / 15 min) and `POST /payments/webhook` (60 req / min) returning HTTP 429.
-- **Price Snapshotting**: Bookings store a snapshot price (`amount`) upon creation to insulate historical records against catalog test price changes.
-
-> For complete details, see [**`backend/README.md` - Important Assumptions](./backend/README.md#-important-assumptions).
-
----
-
-## 🔮 What I Would Improve With More Time
-
-- **BullMQ / Redis Asynchronous Webhook Queue**: Transition webhook processing from synchronous HTTP execution to a resilient Redis worker queue with retries and DLQ.
-- **Role-Based Access Control (RBAC)**: Expand JWT claims to distinguish `ROLE_ADMIN` (centre/test write access) from `ROLE_PATIENT` (booking access).
-- **Refresh Tokens & Revocation**: Implement short-lived access tokens with HTTP-only refresh tokens stored in Redis for token revocation on logout.
-- **End-to-End Automated Testing**: Expand the 52-test Jest suite with Playwright / Cypress browser testing.
-
-> For full architectural roadmap details, see [**`backend/README.md` - What I Would Improve](./backend/README.md#-what-i-would-improve-with-more-time).
-
----
-
-## 📖 Detailed Backend & API Documentation
-
-For complete, detailed technical documentation, please refer to [**`backend/README.md`**](./backend/README.md):
-
-1. **[API Endpoints & Request/Response Catalog](./backend/README.md#-api-endpoints--example-requests)**
-   - Includes real JSON payloads (matching Zod schemas), success responses, and key HTTP error codes (400, 401, 403, 404, 409) for all 14 API endpoints.
-2. **[Database & Schema Design](./backend/README.md#-database--schema-design)**
-   - All 6 Prisma models (`User`, `DiagnosticCentre`, `DiagnosticTest`, `Booking`, `BookingItem`, `Payment`).
-   - Detailed Mermaid ER Diagram and relationships.
-   - Rationale for **Price Snapshotting**, **Idempotent Webhooks**, and **Concurrency Control**.
-3. **[Important Assumptions](./backend/README.md#-important-assumptions)**
-   - Payment processing simulation rules, authentication & access control policy, booking cancellation rules, and security specifications.
-4. **[What I Would Improve With More Time](./backend/README.md#-what-i-would-improve-with-more-time)**
-   - Asynchronous job queue processing (BullMQ + Redis), Role-Based Access Control (RBAC), JWT Refresh Token rotation, database indexing, and Playwright E2E testing.
+EVE Healthcare is an educational software project. Payment processing is simulated and is not connected to any real payment gateway or healthcare institution.
